@@ -22,6 +22,14 @@ export function registerSandboxBackend<Resource extends PluginMachineProviderRes
     return result;
   }
 
+  // These operations report failure as a result rather than a throw, so bb
+  // does not log them; log them so `bb plugin logs` shows every failure.
+  function failed(operation: string, subject: string, error: unknown) {
+    const message = errorMessage(error);
+    bb.log.warn(`${definition.runtimeName} ${operation} failed for ${subject}: ${message}`);
+    return { status: "failed" as const, message };
+  }
+
   bb.experimental_environments.register({
     id: definition.id,
     displayName: definition.displayName,
@@ -70,7 +78,7 @@ export function registerSandboxBackend<Resource extends PluginMachineProviderRes
         };
       } catch (error) {
         context.signal.throwIfAborted();
-        return { status: "failed", message: errorMessage(error) };
+        return failed("create", `key ${context.key}`, error);
       }
     },
     async reconcileCleanup(context) {
@@ -79,7 +87,7 @@ export function registerSandboxBackend<Resource extends PluginMachineProviderRes
         return { status: "removed" };
       } catch (error) {
         context.signal.throwIfAborted();
-        return { status: "failed", message: errorMessage(error) };
+        return failed("cleanup", `key ${context.key}`, error);
       }
     },
     async suspend(context) {
@@ -122,7 +130,7 @@ export function registerSandboxBackend<Resource extends PluginMachineProviderRes
         return { status: "removed" };
       } catch (error) {
         context.signal.throwIfAborted();
-        return { status: "failed", message: errorMessage(error) };
+        return failed("remove", context.hostId, error);
       }
     },
   });

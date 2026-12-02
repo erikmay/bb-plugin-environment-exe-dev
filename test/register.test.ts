@@ -1,30 +1,53 @@
 import { describe, expect, it } from "vitest";
-import type { BbPluginApi } from "@get-bb/plugin-sdk";
+import { createFakePluginHost } from "@get-bb/plugin-sdk/testing";
+import type { PluginMachineProviderProgress } from "@get-bb/plugin-sdk/machine-provider";
 import { createExeDevBackend } from "../providers/exe-dev/backend.js";
 import { registerSandboxBackend } from "../providers/register.js";
 
-function fakeBb() {
-  const environments: Array<{ id: string; machineProviderId: string; environmentProviderId: string }> = [];
-  const machines: Array<{ id: string; ephemeral?: boolean }> = [];
-  const bb = {
-    experimental_environments: { register: (entry: (typeof environments)[number]) => environments.push(entry) },
-    experimental_machines: { register: (entry: (typeof machines)[number]) => machines.push(entry) },
-  } as unknown as BbPluginApi;
-  return { bb, environments, machines };
+const report: PluginMachineProviderProgress = { step() {}, log() {} };
+
+function setup() {
+  const { bb, harness } = createFakePluginHost({ pluginId: "environment-exe-dev" });
+  const backend = createExeDevBackend({
+    currentSettings: async () => ({ ok: false, message: "Set apiToken in the plugin's settings." }),
+  });
+  registerSandboxBackend(bb, backend, { now: () => 0, onConnected: async () => {} });
+  return harness;
 }
 
 describe("registerSandboxBackend", () => {
   it("registers an ephemeral machine provider with project and projectless environments", () => {
-    const { bb, environments, machines } = fakeBb();
-    const backend = createExeDevBackend({
-      currentSettings: async () => ({ ok: false, message: "unset" }),
-    });
-    registerSandboxBackend(bb, backend, { now: () => 0, onConnected: async () => {} });
+    const harness = setup();
 
-    expect(machines).toEqual([expect.objectContaining({ id: "exe-dev", ephemeral: true })]);
-    expect(environments).toEqual([
+    expect([...harness.registrations.machineProviders.values()]).toEqual([
+      expect.objectContaining({ id: "exe-dev", ephemeral: true }),
+    ]);
+    expect([...harness.registrations.environmentCompositions.values()]).toEqual([
       expect.objectContaining({ id: "exe-dev", machineProviderId: "exe-dev", environmentProviderId: "project-checkout" }),
-      expect.objectContaining({ id: "exe-dev-workspace", machineProviderId: "exe-dev", environmentProviderId: "personal-workspace" }),
+      expect.objectContaining({
+        id: "exe-dev-workspace",
+        machineProviderId: "exe-dev",
+        environmentProviderId: "personal-workspace",
+      }),
+    ]);
+  });
+
+  it("reports and logs a failed create, so bb plugin logs shows it", async () => {
+    const harness = setup();
+    const machine = harness.registrations.machineProviders.get("exe-dev");
+
+    await expect(
+      machine?.create({
+        key: "thr_1",
+        attempt: 1,
+        inputs: null,
+        report,
+        signal: new AbortController().signal,
+        checkpoint: async () => {},
+      }),
+    ).resolves.toEqual({ status: "failed", message: "Set apiToken in the plugin's settings." });
+    expect(harness.logEntries).toEqual([
+      { level: "warn", message: "exe.dev create failed for key thr_1: Set apiToken in the plugin's settings." },
     ]);
   });
 });

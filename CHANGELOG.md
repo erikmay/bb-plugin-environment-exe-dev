@@ -8,6 +8,12 @@
   workspace provider, `install-machine.sh` and the machine-provider guide are
   unchanged since `fb045a0`, so nothing to port. The lockfile moves the
   SDK's `cross-spawn` to 7.1.2, which clears an `npm audit` advisory.
+- Failed VM creates, cleanups and removals are now also written to
+  `bb plugin logs environment-exe-dev` (bb records thrown failures there
+  itself, but these are returned as results). Suspend and resume failures
+  were already logged by bb.
+- The registration test uses the SDK's fake plugin host, which validates
+  the machine provider and environment registrations like bb does.
 
 ## 0.5.0 — 2026-11-27
 

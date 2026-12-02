@@ -29,4 +29,5 @@ Troubleshooting:
   variable.
 - Provisioning cannot reach the server: the VM needs a route to bb, either
   bb connect or the tailnet (the plugin's Tailscale OAuth client settings).
-- `bb plugin logs environment-exe-dev` shows connection and idle-pause events.
+- `bb plugin logs environment-exe-dev` shows connection and idle-pause events
+  and every failed create, resume, pause or removal.
