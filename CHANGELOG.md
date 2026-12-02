@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0 — 2026-12-02
+
+- Requires bb 0.51 or later: `@get-bb/plugin-sdk` 0.6.216 (was 0.6.157),
+  `engines.bb` `>=0.51`, `engines.bbPluginSdk` `>=0.6.216`. Upstream checked
+  up to get-bb/bb `4d7a9af` (bb 0.51.0): the Modal plugin, the personal
+  workspace provider, `install-machine.sh` and the machine-provider guide are
+  unchanged since `fb045a0`, so nothing to port. The lockfile moves the
+  SDK's `cross-spawn` to 7.1.2, which clears an `npm audit` advisory.
+
 ## 0.5.0 — 2026-11-27
 
 - Removed the static `tailscaleAuthKey` fallback: Tailscale now always uses

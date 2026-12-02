@@ -22,7 +22,7 @@ A [bb](https://github.com/get-bb/bb) plugin that runs every thread in its own
 
 ## Requirements
 
-- bb ≥ 0.50 and a server address the VM can reach. Either:
+- bb ≥ 0.51 and a server address the VM can reach. Either:
   - **bb connect** (Settings → bb connect): the VM reaches your server through
     getbb.app; or
   - **Tailscale**: serve bb on your tailnet (`tailscale serve --https=443
@@ -39,7 +39,7 @@ A [bb](https://github.com/get-bb/bb) plugin that runs every thread in its own
 ## Install
 
 ```sh
-bb plugin install git:https://github.com/erikmay/bb-plugin-environment-exe-dev.git@^0.4.0
+bb plugin install git:https://github.com/erikmay/bb-plugin-environment-exe-dev.git@^0.6.0
 ```
 
 Create an API token that can only manage VMs tagged `bb`:

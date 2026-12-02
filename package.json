@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-environment-exe-dev",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "bb plugin: run every bb thread in its own exe.dev VM",
   "license": "MIT",
   "author": "Erik May (https://github.com/erikmay)",
@@ -22,8 +22,8 @@
   ],
   "type": "module",
   "engines": {
-    "bb": ">=0.50",
-    "bbPluginSdk": ">=0.6.157"
+    "bb": ">=0.51",
+    "bbPluginSdk": ">=0.6.216"
   },
   "bb": {
     "name": "exe.dev VMs [Experimental]",
@@ -49,7 +49,7 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
-    "@get-bb/plugin-sdk": "0.6.157",
+    "@get-bb/plugin-sdk": "0.6.216",
     "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^22.0.0",
     "@types/react": "^19.3.3",
