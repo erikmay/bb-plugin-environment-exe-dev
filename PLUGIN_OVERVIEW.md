@@ -1,31 +1,20 @@
-Run bb threads in their own exe.dev VM.
+Keep agents off your own computer: every thread gets a full Linux VM on exe.dev, with your project checked out or, for a thread without a project, a personal workspace. Idle VMs pause with their memory and disk kept, and your next message resumes them.
 
 ## What you get
 
-- **exe.dev VM** in the new-thread environment picker: each thread gets a fresh
-  VM with the project checked out, shown as "exe.dev VM xxxxxx" under the
-  composer.
-- Idle VMs pause automatically (default 15 minutes; RAM and disk are kept) and
-  resume on the next message. Archiving the last thread deletes the VM.
-- `bb machine create --provider exe-dev` for standalone machines.
+- **exe.dev VM** in the new-thread environment picker, for a project or for "No project". From the CLI: `bb thread spawn --environment-provider exe-dev`, or `exe-dev-workspace` without a project. `bb machine create --provider exe-dev` makes a standalone machine.
+- A pause after 15 idle minutes (configurable, or off). A VM whose agent is still working is never paused. Archiving the last thread on a VM deletes the VM.
+- Settings for CPUs, memory, disk and image. The default image, exeuntu, ships Claude Code, Codex, git and build tools.
 
 ## How it works
 
-The plugin creates a VM through the exe.dev HTTPS API (named from bb's launch
-key, so retries reuse it), installs Node.js 24 if the image lacks it, enables a
-persistent systemd user session, and hands bb a command runner so bb installs
-and enrolls its own daemon. Pause and resume use exe.dev's pause/resume, which
-keep memory and disk. The idle check runs on the bb server.
+The plugin creates the VM through the exe.dev API, installs Node.js 24 when the image lacks it, and lets bb install and enroll its daemon. Pause and resume use exe.dev's own pause and resume. The idle check runs on your bb server, so nothing pauses VMs while that server is asleep or stopped.
 
-## Setup
+If your bb server is reachable only on your tailnet, add a Tailscale OAuth client in the settings. Each VM then joins as an ephemeral, tagged node with its own single-use, five-minute key, and leaves the tailnet before it is deleted.
 
-1. Create a tag-scoped API token:
-   `ssh exe.dev "ssh-key generate-api-key --label=bb --tag=bb --cmds='whoami,ls,new,rm,pause,resume,ssh,stat' --exp=365d --json"`
-2. Set it: Settings → Plugins → exe.dev VMs → apiToken, or
-   `bb plugin config environment-exe-dev set apiToken <token>`.
-3. The VM must reach the bb server: through bb connect, or through Tailscale
-   (bb served on your tailnet plus a Tailscale OAuth client in the plugin
-   settings; each VM then joins the tailnet with its own single-use key and
-   leaves it when deleted).
-4. Agents need credentials on the VM: Account Pooler or `CLAUDE_CODE_OAUTH_TOKEN`
-   in Settings → Environment variables.
+## Requirements
+
+- An exe.dev account on a plan that can create VMs, and a tag-scoped exe.dev API token.
+- A route from the VM to your bb server: bb connect, or Tailscale (optional; needs a Tailscale account and an OAuth client).
+- Agent logins on the VM, for example bb's Account Pooler or `CLAUDE_CODE_OAUTH_TOKEN` in Settings → Environment variables.
+- bb 0.51 or later. The plugin uses bb's experimental machine provider API, so a bb update can require a plugin update.

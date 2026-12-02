@@ -15,10 +15,14 @@
   "keywords": [
     "bb-plugin",
     "bb",
-    "exe.dev",
+    "exe-dev",
+    "vm",
+    "cloud-vm",
+    "remote-machine",
+    "machine-provider",
     "sandbox",
-    "coding-agents",
-    "machine-provider"
+    "tailscale",
+    "coding-agents"
   ],
   "type": "module",
   "engines": {
@@ -26,8 +30,8 @@
     "bbPluginSdk": ">=0.6.216"
   },
   "bb": {
-    "name": "exe.dev VMs [Experimental]",
-    "description": "Run every bb thread in its own exe.dev VM",
+    "name": "exe.dev VMs",
+    "description": "Run each bb thread in its own exe.dev VM that pauses after 15 idle minutes and resumes on your next message.",
     "branding": {
       "icon": "./assets/exe-dev.svg"
     },
@@ -35,6 +39,9 @@
     "skills": [
       "skills"
     ]
+  },
+  "bbMarketplace": {
+    "category": "cloud-and-remote"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p .",

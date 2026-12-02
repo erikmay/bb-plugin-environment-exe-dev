@@ -14,6 +14,11 @@
   were already logged by bb.
 - The registration test uses the SDK's fake plugin host, which validates
   the machine provider and environment registrations like bb does.
+- Marketplace listing: plugin name "exe.dev VMs" (without
+  "[Experimental]"), a new description, category `cloud-and-remote`, tags
+  (`exe-dev` instead of `exe.dev`, which never became a tag) and a refreshed
+  `PLUGIN_OVERVIEW.md` that names the costs. Removed a stray empty
+  `upstream-diff.patch`.
 
 ## 0.5.0 — 2026-11-27
 

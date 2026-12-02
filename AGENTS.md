@@ -19,6 +19,7 @@ the exe.dev HTTPS API; keep that shape so upstream changes stay easy to port.
 | `providers/exe-dev/resource.ts` | Persisted machine resource and VM naming |
 | `skills/exe-dev-vms/SKILL.md` | Skill bb gives agents running inside bb |
 | `scripts/remote-dev.sh` | Copy this checkout to a bb server on another machine, build and reload there |
+| `PLUGIN_OVERVIEW.md`, `package.json` `bb`/`bbMarketplace`/`keywords` | Public marketplace listing; keep the description and overview in step |
 
 ## Invariants
 
@@ -39,6 +40,15 @@ the exe.dev HTTPS API; keep that shape so upstream changes stay easy to port.
 - Never idle-pause a machine with a running turn, or right after the bb server
   was frozen or restarted. bb's suspend interrupts running turns.
 - Every exe.dev call has a timeout.
+
+## Storage
+
+Settings live in bb's settings store; bb keeps the secret ones (`apiToken`,
+`tailscaleOAuthClientSecret`) as 0600 files in
+`<dataDir>/plugins/environment-exe-dev/secrets/`. Idle clocks and the last
+sweep time are kv records. The plugin keeps no files of its own, so it does
+not use `bb.storage.experimental_directory()`; use that for any future
+cache, download or export, not for settings.
 
 ## Working on it
 
@@ -69,6 +79,8 @@ connection and idle-pause events.
 ## Releasing
 
 1. `npm run typecheck && npm test` pass; behaviour changes have tests.
+   `bb plugin publish --check` reports no errors (the marketplace listing
+   is read from the release tag).
 2. `CHANGELOG.md` gets a `## X.Y.Z — YYYY-MM-DD` section and `package.json`
    that version (below 1.0: features and behaviour changes bump the minor,
    fixes the patch). Update `README.md` for user-visible changes.

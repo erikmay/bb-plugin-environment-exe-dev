@@ -1,7 +1,7 @@
 #!/bin/sh
 # Try plugin changes on a bb server that runs on another machine, without a
 # release: copy this checkout there, build, reload. The server runs the plugin
-# as a path install of ~/Code/bb-plugins/<repo>. See docs/VALIDATION.md.
+# as a path install of ~/Code/bb-plugins/<repo>. See AGENTS.md.
 #
 #   scripts/remote-dev.sh [reload]   copy, build on the server, reload
 #   scripts/remote-dev.sh logs       follow the plugin log on the server
