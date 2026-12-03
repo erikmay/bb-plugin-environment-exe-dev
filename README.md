@@ -25,11 +25,14 @@ A [bb](https://github.com/get-bb/bb) plugin that runs every thread in its own
 - bb ≥ 0.51 and a server address the VM can reach. Either:
   - **bb connect** (Settings → bb connect): the VM reaches your server through
     getbb.app; or
-  - **Tailscale**: serve bb on your tailnet (`tailscale serve --https=443
-    http://127.0.0.1:38886`, `BB_APP_URL` and Settings → Machines → Server URL
-    set to the `https://<machine>.<tailnet>.ts.net` address, default machine
-    access `direct`) and set a Tailscale OAuth client. Each VM then joins the
-    tailnet before bb starts. See "Tailscale" below.
+  - **Tailscale**: serve bb on your tailnet, preferably with bb's Tailscale
+    plugin (`bb plugin install tailscale`, then `bb tailscale setup`; it
+    serves `https://<machine>.<tailnet>.ts.net` and puts the `tailscale`
+    route in Settings → Machines), and set a Tailscale OAuth client. Each VM
+    then joins the tailnet before bb starts. Without the plugin, serve bb by
+    hand (`tailscale serve --https=443 http://127.0.0.1:38886`) and set
+    Settings → Machines → Server URL to the ts.net address. See "Tailscale"
+    below.
 - An exe.dev account.
 - Agent credentials for the VM, because your local Claude Code / Codex login
   does not travel with it. Use bb's Account Pooler plugin, or set
@@ -90,7 +93,9 @@ each VM and joins it to your tailnet before bb bootstraps its daemon:
    ephemeral, pre-approved, with `tailscaleTags`, valid for five minutes.
 3. The VM runs `tailscale up --reset --force-reauth` with that key,
    `--advertise-tags`, `--shields-up` and `--accept-routes=false`, then must
-   reach the bb server (`machineServerUrl`) within 30 seconds.
+   reach the bb server within 30 seconds: Settings → Machines → Server URL
+   if set, else the first available private route such as the Tailscale
+   plugin's Serve address.
 
 This also repairs a VM whose ephemeral node expired while it was paused
 (Tailscale removes offline ephemeral nodes after 30 to 60 minutes). Before a

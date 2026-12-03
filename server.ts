@@ -4,6 +4,7 @@ import { resolveSettings, SETTING_DESCRIPTORS } from "./configuration.js";
 import { sweepIdleMachines } from "./idle-sweep.js";
 import { createExeDevBackend } from "./providers/exe-dev/backend.js";
 import { registerSandboxBackend } from "./providers/register.js";
+import { tailnetServerUrl } from "./server-url.js";
 
 export default async function plugin(bb: BbPluginApi): Promise<void> {
   const now = () => Date.now();
@@ -15,7 +16,7 @@ export default async function plugin(bb: BbPluginApi): Promise<void> {
 
   const backend = createExeDevBackend({
     currentSettings,
-    serverUrl: async () => (await bb.sdk.system.config()).generalSettings.machineServerUrl,
+    serverUrl: async () => tailnetServerUrl(await bb.sdk.system.config()),
   });
   const providerId = backend.definition.id;
 
