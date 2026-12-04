@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.6.1 — 2026-12-03
+## 0.6.2 - 2026-12-04
+
+- README and marketplace listing in the shared plugin schema: environment
+  picker and settings screenshots, Tailscale setup moved to
+  `docs/tailscale.md`, shorter keyword list.
+
+## 0.6.1 - 2026-12-03
 
 - Tailnet join works with bb's Tailscale plugin alone: when Settings →
   Machines → Server URL is empty, the VM checks the first available private
@@ -8,7 +14,7 @@
   fills `machineServerUrl` only from the manual route, so a Tailscale-only
   setup without a manual route had none (`server-url.ts`).
 
-## 0.6.0 — 2026-12-02
+## 0.6.0 - 2026-12-02
 
 - Requires bb 0.51 or later: `@get-bb/plugin-sdk` 0.6.216 (was 0.6.157),
   `engines.bb` `>=0.51`, `engines.bbPluginSdk` `>=0.6.216`. Upstream checked
@@ -28,7 +34,7 @@
   `PLUGIN_OVERVIEW.md` that names the costs. Removed a stray empty
   `upstream-diff.patch`.
 
-## 0.5.0 — 2026-11-27
+## 0.5.0 - 2026-11-27
 
 - Removed the static `tailscaleAuthKey` fallback: Tailscale now always uses
   the OAuth client, whose single-use keys are the only safe kind to send to a
@@ -38,13 +44,13 @@
   separate validation guide. `AGENTS.md` covers testing, releasing and
   following bb upstream in one place.
 
-## 0.4.1 — 2026-11-27
+## 0.4.1 - 2026-11-27
 
 - Fix: minting Tailscale auth keys failed with HTTP 400, because the key
   description contained a dot. Tailscale's own error message is now part of
   the error.
 
-## 0.4.0 — 2026-11-27
+## 0.4.0 - 2026-11-27
 
 Changes from an independent code review.
 
@@ -71,7 +77,7 @@ Changes from an independent code review.
 - Stale secret files in `~/.bb-exe-dev` are purged; the Tailscale installer is
   downloaded before it runs, so a failed download reports correctly.
 
-## 0.3.0 — 2026-11-27
+## 0.3.0 - 2026-11-27
 
 - Tailscale: new optional secret setting `tailscaleAuthKey`. When set, every
   VM installs Tailscale and joins your tailnet (key from a 0600 file, never on
@@ -79,7 +85,7 @@ Changes from an independent code review.
   tailnet works without bb connect. Resume rejoins when the ephemeral node
   expired during a pause.
 
-## 0.2.2 — 2026-11-26
+## 0.2.2 - 2026-11-26
 
 - Fix: idle pause no longer interrupts a working agent. A turn that waited on
   one slow tool call (for example a hanging web fetch) emitted no events for
@@ -91,7 +97,7 @@ Changes from an independent code review.
   after more than three minutes without a sweep every idle clock restarts so
   the VMs can reconnect and deliver their events first.
 
-## 0.2.1 — 2026-11-26
+## 0.2.1 - 2026-11-26
 
 - Pin Node.js to 24.22.3 with built-in SHA-256 checksums instead of
   `latest-v24.x`, so every VM gets the same, reviewed build. The upstream
@@ -100,13 +106,13 @@ Changes from an independent code review.
 - Cleaner provisioning log: no duplicate "Creating" step, the VM name is part
   of each step, npm's update and funding notices are silenced.
 
-## 0.2.0 — 2026-11-26
+## 0.2.0 - 2026-11-26
 
 - Projectless threads ("Don't work in a project") can now run in an exe.dev
   VM: a second environment, `exe-dev-workspace`, pairs the exe.dev machine
   provider with bb's built-in Personal workspace.
 
-## 0.1.0 — 2026-11-26
+## 0.1.0 - 2026-11-26
 
 - First release: `exe-dev` machine provider and "exe.dev VM" environment.
 - One VM per thread, named from bb's launch key; idempotent create and

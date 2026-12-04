@@ -1,28 +1,25 @@
 {
   "name": "bb-plugin-environment-exe-dev",
-  "version": "0.6.1",
-  "description": "bb plugin: run every bb thread in its own exe.dev VM",
+  "version": "0.6.2",
+  "description": "Run each bb thread in its own exe.dev VM.",
   "license": "MIT",
   "author": "Erik May (https://github.com/erikmay)",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/erikmay/bb-plugin-environment-exe-dev.git"
   },
-  "homepage": "https://github.com/erikmay/bb-plugin-environment-exe-dev#readme",
+  "homepage": "https://github.com/erikmay/bb-plugin-environment-exe-dev",
   "bugs": {
     "url": "https://github.com/erikmay/bb-plugin-environment-exe-dev/issues"
   },
   "keywords": [
     "bb-plugin",
-    "bb",
     "exe-dev",
     "vm",
-    "cloud-vm",
     "remote-machine",
     "machine-provider",
     "sandbox",
-    "tailscale",
-    "coding-agents"
+    "tailscale"
   ],
   "type": "module",
   "engines": {
@@ -41,7 +38,11 @@
     ]
   },
   "bbMarketplace": {
-    "category": "cloud-and-remote"
+    "category": "cloud-and-remote",
+    "screenshots": [
+      "./screenshots/environment-picker.png",
+      "./screenshots/settings.png"
+    ]
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p .",

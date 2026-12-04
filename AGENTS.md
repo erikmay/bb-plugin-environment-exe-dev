@@ -81,7 +81,7 @@ connection and idle-pause events.
 1. `npm run typecheck && npm test` pass; behaviour changes have tests.
    `bb plugin publish --check` reports no errors (the marketplace listing
    is read from the release tag).
-2. `CHANGELOG.md` gets a `## X.Y.Z — YYYY-MM-DD` section and `package.json`
+2. `CHANGELOG.md` gets a `## X.Y.Z - YYYY-MM-DD` section and `package.json`
    that version (below 1.0: features and behaviour changes bump the minor,
    fixes the patch). Update `README.md` for user-visible changes.
 3. Push to `main`. `release.yml` tags `vX.Y.Z` and publishes the release; never

@@ -1,75 +1,78 @@
-# exe.dev VMs for bb
+# exe.dev VMs
 
-A [bb](https://github.com/get-bb/bb) plugin that runs every thread in its own
-[exe.dev](https://exe.dev) VM.
+Run each bb thread in its own exe.dev VM that pauses after 15 idle minutes and resumes on your next message.
 
-- **One VM per thread.** Pick **exe.dev VM** in the new-thread environment
-  picker. bb creates a VM, installs its daemon, checks out the project, and
-  shows the machine as "exe.dev VM xxxxxx" under the composer.
-- **With or without a project.** In a project the VM gets a project checkout;
-  with "Don't work in a project" it gets a personal workspace directory.
-- **Pause when idle.** After 15 idle minutes (configurable) the VM is paused.
-  A VM whose agent is still working is never paused.
-  exe.dev keeps its memory and disk; the next message resumes it.
-- **Cleaned up with the thread.** Archiving the last thread on a VM deletes it.
-- **No session cap.** Unlike Modal (24 h) or Vercel Sandbox, exe.dev VMs are
-  ordinary long-lived VMs with persistent disks and real SSH.
+![exe.dev VM in the new-thread environment picker](screenshots/environment-picker.png)
 
-> [!NOTE]
-> Experimental. Built on bb's `experimental_machines` /
-> `experimental_environments` plugin APIs, which may change. Not affiliated
-> with exe.dev or bb.
+Pick **exe.dev VM** when you start a thread, and the agent works on a full
+Linux VM in your [exe.dev](https://exe.dev) account instead of your own
+computer. bb creates the VM, installs its daemon and checks out the project.
+The VM pauses when idle and is deleted with its last thread.
+
+## What you get
+
+- **One VM per thread:** the machine shows as "exe.dev VM xxxxxx" under the
+  composer.
+- **With or without a project:** in a project the VM gets a project checkout;
+  with "No project" it gets a personal workspace directory.
+- **Pause when idle:** after 15 idle minutes (configurable) the VM pauses with
+  its memory and disk kept; the next message resumes it. A VM whose agent is
+  still working is never paused.
+- **Cleaned up with the thread:** archiving the last thread on a VM deletes it.
+- **No session cap:** exe.dev VMs are ordinary long-lived VMs with persistent
+  disks and real SSH, unlike Modal (24 h) or Vercel Sandbox.
+- **Optional tailnet join:** with a Tailscale OAuth client, each VM joins your
+  tailnet with its own single-use key.
+
+![The plugin's settings: exe.dev API token and Tailscale OAuth client](screenshots/settings.png)
 
 ## Requirements
 
-- bb ≥ 0.51 and a server address the VM can reach. Either:
-  - **bb connect** (Settings → bb connect): the VM reaches your server through
-    getbb.app; or
-  - **Tailscale**: serve bb on your tailnet, preferably with bb's Tailscale
-    plugin (`bb plugin install tailscale`, then `bb tailscale setup`; it
-    serves `https://<machine>.<tailnet>.ts.net` and puts the `tailscale`
-    route in Settings → Machines), and set a Tailscale OAuth client. Each VM
-    then joins the tailnet before bb starts. Without the plugin, serve bb by
-    hand (`tailscale serve --https=443 http://127.0.0.1:38886`) and set
-    Settings → Machines → Server URL to the ts.net address. See "Tailscale"
-    below.
-- An exe.dev account.
-- Agent credentials for the VM, because your local Claude Code / Codex login
-  does not travel with it. Use bb's Account Pooler plugin, or set
-  `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`) under Settings →
-  Environment variables.
+- bb ≥ 0.51.
+- An exe.dev account and a tag-scoped exe.dev API token (see Install).
+- A route from the VM to your bb server: **bb connect** (Settings → bb
+  connect), or **Tailscale** with a Tailscale account and OAuth client (see
+  [docs/tailscale.md](docs/tailscale.md)).
+- Agent logins on the VM, because your local Claude Code / Codex login does
+  not travel with it: bb's Account Pooler plugin, or `CLAUDE_CODE_OAUTH_TOKEN`
+  (from `claude setup-token`) under Settings → Environment variables.
 
 ## Install
 
-```sh
-bb plugin install git:https://github.com/erikmay/bb-plugin-environment-exe-dev.git@^0.6.0
-```
+From the bb marketplace (bb-community):
 
-Create an API token that can only manage VMs tagged `bb`:
+    bb plugin install environment-exe-dev
 
-```sh
-ssh exe.dev "ssh-key generate-api-key --label=bb --tag=bb \
-  --cmds='whoami,ls,new,rm,pause,resume,ssh,stat' --exp=365d --json"
-```
+Or straight from GitHub:
+
+    bb plugin install git:https://github.com/erikmay/bb-plugin-environment-exe-dev.git
+
+Then create an API token that can only manage VMs tagged `bb`:
+
+    ssh exe.dev "ssh-key generate-api-key --label=bb --tag=bb \
+      --cmds='whoami,ls,new,rm,pause,resume,ssh,stat' --exp=365d --json"
 
 Paste the `token` into Settings → Plugins → exe.dev VMs → **apiToken**, or:
 
-```sh
-bb plugin config environment-exe-dev set apiToken <token>
-```
+    bb plugin config environment-exe-dev set apiToken <token>
+
+From the CLI, `bb thread spawn --environment-provider exe-dev` (or
+`exe-dev-workspace` without a project) starts a thread on a new VM, and
+`bb machine create --provider exe-dev` makes a standalone machine.
 
 ## Settings
 
 | Setting | Default | Meaning |
-|---|---|---|
-| `apiToken` | — | exe.dev API token (secret) |
-| `tailscaleOAuthClientId`, `tailscaleOAuthClientSecret` | empty | Tailscale OAuth client (secret); when set, every VM joins your tailnet with its own single-use key |
-| `tailscaleTags` | `tag:bb-sandbox` | Tags every VM joins with (required) |
-| `idleMinutes` | `15` | Pause a VM after this many idle minutes; `0` disables |
-| `cpu` | `0` (exe.dev default) | CPUs for new VMs |
-| `memory` | exe.dev default | e.g. `8GB` |
-| `disk` | exe.dev default | e.g. `50GB` |
-| `image` | `exeuntu` | Image for new VMs; exeuntu ships Claude Code, Codex, git and build tools |
+| --- | --- | --- |
+| `apiToken` | – | exe.dev API token (secret) |
+| `tailscaleOAuthClientId` | empty | Tailscale OAuth client ID; with the secret, every VM joins your tailnet |
+| `tailscaleOAuthClientSecret` | empty | That client's secret, `tskey-client-…` (secret) |
+| `tailscaleTags` | `tag:bb-sandbox` | Tags every VM joins with (at least one) |
+| `idleMinutes` | `15` | Pause a VM after this many idle minutes; `0` never pauses |
+| `cpu` | `0` | CPUs for new VMs; `0` uses exe.dev's default |
+| `memory` | empty | Memory for new VMs, e.g. `8GB`; empty uses exe.dev's default |
+| `disk` | empty | Disk for new VMs, e.g. `50GB`; empty uses exe.dev's default |
+| `image` | empty | Image for new VMs; empty uses exeuntu, which ships Claude Code, Codex, git and build tools |
 
 ## How it works
 
@@ -82,39 +85,18 @@ bb plugin config environment-exe-dev set apiToken <token>
 4. Idle tracking runs on your bb server, like bb's Modal plugin. **If the bb
    server is asleep or stopped, nothing pauses idle VMs.**
 
-## Tailscale
+With a Tailscale OAuth client set, each VM joins your tailnet as an ephemeral,
+tagged node with a fresh five-minute key before bb bootstraps, and logs out
+before it is deleted. Setup, the join steps and a tailnet policy are in
+[docs/tailscale.md](docs/tailscale.md).
 
-With a Tailscale OAuth client configured, the plugin installs Tailscale on
-each VM and joins it to your tailnet before bb bootstraps its daemon:
+## Notes
 
-1. It asks the VM for its Tailscale state first. A VM that is connected and
-   reaches the bb server gets no key at all.
-2. Otherwise it mints a fresh auth key through the Tailscale API: single use,
-   ephemeral, pre-approved, with `tailscaleTags`, valid for five minutes.
-3. The VM runs `tailscale up --reset --force-reauth` with that key,
-   `--advertise-tags`, `--shields-up` and `--accept-routes=false`, then must
-   reach the bb server within 30 seconds: Settings → Machines → Server URL
-   if set, else the first available private route such as the Tailscale
-   plugin's Serve address.
+- Experimental: built on bb's `experimental_machines` /
+  `experimental_environments` plugin APIs, which may change, so a bb update
+  can require a plugin update. Not affiliated with exe.dev or bb.
 
-This also repairs a VM whose ephemeral node expired while it was paused
-(Tailscale removes offline ephemeral nodes after 30 to 60 minutes). Before a
-running VM is deleted, the plugin runs `tailscale logout`, so its node
-disappears at once.
-
-Create the OAuth client in the Tailscale admin (Settings → Trust credentials
-→ OAuth client) with the **Auth Keys: write** scope and your sandbox tag. Limit
-the tag in your policy to the bb server only:
-
-```jsonc
-"tagOwners": { "tag:bb-server": ["autogroup:admin"], "tag:bb-sandbox": ["autogroup:admin"] },
-"grants": [
-  { "src": ["autogroup:member"], "dst": ["tag:bb-server"], "ip": ["tcp:443"] },
-  { "src": ["tag:bb-sandbox"], "dst": ["tag:bb-server"], "ip": ["tcp:443"] },
-],
-```
-
-## Security notes
+### Security
 
 - Agents on a VM run with the permission mode you choose (often Full Access)
   and can read everything on that VM, including injected credentials.
@@ -123,7 +105,7 @@ the tag in your policy to the bb server only:
   (Settings → Environment variables).
 - The token scope above is the minimum this plugin needs.
 
-## Known limitations
+### Known limitations
 
 - Idle detection counts thread activity and terminal input. A build or dev
   server running in a bb terminal without keystrokes can be paused after
@@ -134,17 +116,17 @@ the tag in your policy to the bb server only:
 
 ## Development
 
-```sh
-npm install
-npm run typecheck && npm test
-npm run test:live          # against real exe.dev, needs EXE_TOKEN
-bb plugin install .        # from this checkout
-```
+    npm install
+    npm run typecheck
+    npm test
+    bb plugin build
+    bb plugin install . --yes
 
-`AGENTS.md` describes the architecture, invariants, releasing, and how to
-follow bb upstream.
+`npm run test:live` runs against real exe.dev (needs `EXE_TOKEN`; creates and
+deletes one VM). `AGENTS.md` describes the architecture, invariants,
+releasing, and how to follow bb upstream.
 
 ## License
 
-MIT. Parts of `providers/` and `server.ts` are adapted from bb's Modal sandbox
-plugin (MIT, © 2026 Michael Yong). See [LICENSE](LICENSE).
+MIT © Erik May. Parts of `providers/` and `server.ts` are adapted from bb's
+Modal sandbox plugin (MIT, © 2026 Michael Yong). See [LICENSE](LICENSE).

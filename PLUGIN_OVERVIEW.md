@@ -3,7 +3,7 @@ Keep agents off your own computer: every thread gets a full Linux VM on exe.dev,
 ## What you get
 
 - **exe.dev VM** in the new-thread environment picker, for a project or for "No project". From the CLI: `bb thread spawn --environment-provider exe-dev`, or `exe-dev-workspace` without a project. `bb machine create --provider exe-dev` makes a standalone machine.
-- A pause after 15 idle minutes (configurable, or off). A VM whose agent is still working is never paused. Archiving the last thread on a VM deletes the VM.
+- A pause after 15 idle minutes (configurable or off). A VM whose agent is still working is never paused. Archiving its last thread deletes the VM.
 - Settings for CPUs, memory, disk and image. The default image, exeuntu, ships Claude Code, Codex, git and build tools.
 
 ## How it works
@@ -14,7 +14,7 @@ If your bb server is reachable only on your tailnet, add a Tailscale OAuth clien
 
 ## Requirements
 
-- An exe.dev account on a plan that can create VMs, and a tag-scoped exe.dev API token.
+- An exe.dev account that can create VMs, and a tag-scoped exe.dev API token.
 - A route from the VM to your bb server: bb connect, or Tailscale (optional; needs a Tailscale account and an OAuth client).
-- Agent logins on the VM, for example bb's Account Pooler or `CLAUDE_CODE_OAUTH_TOKEN` in Settings → Environment variables.
-- bb 0.51 or later. The plugin uses bb's experimental machine provider API, so a bb update can require a plugin update.
+- Agent logins on the VM, e.g. bb's Account Pooler or `CLAUDE_CODE_OAUTH_TOKEN` in Settings → Environment variables.
+- bb 0.51 or later. The plugin uses bb's experimental machine API; a bb update can require a plugin update.
