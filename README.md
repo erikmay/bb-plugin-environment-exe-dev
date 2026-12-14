@@ -28,7 +28,7 @@ The VM pauses when idle and is deleted with its last thread.
 
 ## Requirements
 
-- bb ≥ 0.51.
+- bb ≥ 0.52.
 - An exe.dev account and a tag-scoped exe.dev API token (see Install).
 - A route from the VM to your bb server: **bb connect** (Settings → bb
   connect), or **Tailscale** with a Tailscale account and OAuth client (see

@@ -17,4 +17,4 @@ If your bb server is reachable only on your tailnet, add a Tailscale OAuth clien
 - An exe.dev account that can create VMs, and a tag-scoped exe.dev API token.
 - A route from the VM to your bb server: bb connect, or Tailscale (optional; needs a Tailscale account and an OAuth client).
 - Agent logins on the VM, e.g. bb's Account Pooler or `CLAUDE_CODE_OAUTH_TOKEN` in Settings → Environment variables.
-- bb 0.51 or later. The plugin uses bb's experimental machine API; a bb update can require a plugin update.
+- bb 0.52 or later. The plugin uses bb's experimental machine API; a bb update can require a plugin update.
