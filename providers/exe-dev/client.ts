@@ -1,16 +1,35 @@
-import { randomUUID } from "node:crypto";
-import { ExeAPIError, quote, type VM } from "@exedev/sdk";
-import type { MachineExecutor } from "@get-bb/plugin-sdk";
-import type { PluginMachineProviderProgress } from "@get-bb/plugin-sdk/machine-provider";
+import { randomUUID } from "node:crypto"
+import {
+  ExeAPIError,
+  quote,
+  type CallOptions,
+  type ReadyOptions,
+  type SSHOptions,
+  type SSHResult,
+  type WriteFileOptions
+} from "@exedev/sdk"
+import type { MachineExecutor } from "@get-bb/plugin-sdk"
+import type { PluginMachineProviderProgress } from "@get-bb/plugin-sdk/machine-provider"
 
-const STDIN_DIR = ".bb-exe-dev";
-const KILL_GRACE_SECONDS = 10;
+export interface ExeVm {
+  readonly name: string
+  readonly info: { readonly status?: string }
+  refresh(options?: CallOptions): Promise<unknown>
+  pause(options?: CallOptions): Promise<unknown>
+  resume(options?: ReadyOptions): Promise<{ readonly cold_booted?: string }>
+  rm(options?: CallOptions): Promise<unknown>
+  ssh(command: string, options?: SSHOptions): Promise<Pick<SSHResult, "exitCode">>
+  writeFile(path: string, data: string | Uint8Array, options?: WriteFileOptions): Promise<void>
+}
 
-export const NODE_VERSION = "24.22.3";
+const STDIN_DIR = ".bb-exe-dev"
+const KILL_GRACE_SECONDS = 10
+
+export const NODE_VERSION = "24.22.3"
 export const NODE_SHA256: Readonly<Record<"x64" | "arm64", string>> = {
   x64: "4f2b175a6d53a5c617a80dba2676238a0688cef28c6da4eba35c7d844e66fcfb",
-  arm64: "6e51a2ada00f0011cc266f65d98922b403d7ad88f809ca2aa615a5fe1ce6e86c",
-};
+  arm64: "6e51a2ada00f0011cc266f65d98922b403d7ad88f809ca2aa615a5fe1ce6e86c"
+}
 
 const SESSION_ENV = `uid=$(id -u)
 if [ -d "/run/user/$uid" ]; then
@@ -18,7 +37,7 @@ if [ -d "/run/user/$uid" ]; then
   [ -S "$XDG_RUNTIME_DIR/bus" ] && export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
 fi
 export PATH="/usr/local/bin:$PATH"
-export NPM_CONFIG_UPDATE_NOTIFIER=false NPM_CONFIG_FUND=false NPM_CONFIG_AUDIT=false`;
+export NPM_CONFIG_UPDATE_NOTIFIER=false NPM_CONFIG_FUND=false NPM_CONFIG_AUDIT=false`
 
 const PREREQUISITES_SCRIPT = `set -eu
 ${SESSION_ENV}
@@ -61,36 +80,32 @@ for _ in $(seq 30); do
   [ -S "/run/user/$(id -u)/bus" ] && break
   sleep 1
 done
-echo "node $(node --version) ready"`;
+echo "node $(node --version) ready"`
 
-export async function findVm(vm: VM, signal: AbortSignal): Promise<VM | null> {
+export async function findVm(vm: ExeVm, signal: AbortSignal): Promise<ExeVm | null> {
   try {
-    await vm.refresh({ signal });
-    return vm;
+    await vm.refresh({ signal })
+    return vm
   } catch (error) {
-    if (error instanceof ExeAPIError && error.status === 404) return null;
-    throw error;
+    if (error instanceof ExeAPIError && error.status === 404) return null
+    throw error
   }
 }
 
-export function isPaused(vm: VM): boolean {
-  return vm.info.status === "paused";
+export function isPaused(vm: ExeVm): boolean {
+  return vm.info.status === "paused"
 }
 
-export async function ensurePrerequisites(
-  vm: VM,
-  report: PluginMachineProviderProgress,
-  signal: AbortSignal,
-): Promise<void> {
-  report.step(`Preparing exe.dev VM ${vm.name}…`);
+export async function ensurePrerequisites(vm: ExeVm, report: PluginMachineProviderProgress, signal: AbortSignal): Promise<void> {
+  report.step(`Preparing exe.dev VM ${vm.name}…`)
   const result = await vm.ssh(PREREQUISITES_SCRIPT, {
     signal,
     capture: false,
     onStdout: (chunk) => report.log(chunk),
-    onStderr: (chunk) => report.log(chunk),
-  });
+    onStderr: (chunk) => report.log(chunk)
+  })
   if (result.exitCode !== 0) {
-    throw new Error(`Preparing the exe.dev VM failed (exit ${result.exitCode}).`);
+    throw new Error(`Preparing the exe.dev VM failed (exit ${result.exitCode}).`)
   }
 }
 
@@ -105,14 +120,14 @@ except Exception:
 s = d.get("BackendState") or "none"
 print("online" if s == "Running" and (d.get("Self") or {}).get("Online") else s)' 2>/dev/null || echo none
 }
-reachable() { [ -z "$url" ] || curl -fsS -o /dev/null --max-time 10 "$url"; }`;
+reachable() { [ -z "$url" ] || curl -fsS -o /dev/null --max-time 10 "$url"; }`
 
 export interface TailnetJoin {
   /** Mints or returns the auth key; called only when the VM must (re)join. */
-  authKey: () => Promise<string>;
-  tags: readonly string[];
+  authKey: () => Promise<string>
+  tags: readonly string[]
   /** The bb server address the VM must reach, or null to skip the check. */
-  serverUrl: string | null;
+  serverUrl: string | null
 }
 
 /**
@@ -125,14 +140,14 @@ export interface TailnetJoin {
  * script deletes, and the join is verified before returning.
  */
 export async function ensureTailnet(
-  vm: VM,
+  vm: ExeVm,
   join: TailnetJoin,
   report: PluginMachineProviderProgress,
-  signal: AbortSignal,
+  signal: AbortSignal
 ): Promise<void> {
-  report.step(`Connecting exe.dev VM ${vm.name} to the tailnet…`);
-  const url = `url=${quote(join.serverUrl ?? "")}`;
-  let output = "";
+  report.step(`Connecting exe.dev VM ${vm.name} to the tailnet…`)
+  const url = `url=${quote(join.serverUrl ?? "")}`
+  let output = ""
   const probe = await vm.ssh(
     `set -eu
 ${url}
@@ -159,21 +174,21 @@ echo "STATE=$result"`,
       signal,
       capture: false,
       onStdout: (chunk) => {
-        output += chunk;
-        report.log(chunk.replace(/^STATE=.*$/gmu, ""));
+        output += chunk
+        report.log(chunk.replace(/^STATE=.*$/gmu, ""))
       },
-      onStderr: (chunk) => report.log(chunk),
-    },
-  );
+      onStderr: (chunk) => report.log(chunk)
+    }
+  )
   if (probe.exitCode !== 0) {
-    throw new Error(`Installing or starting Tailscale on the VM failed (exit ${probe.exitCode}).`);
+    throw new Error(`Installing or starting Tailscale on the VM failed (exit ${probe.exitCode}).`)
   }
   if (/^STATE=online$/mu.test(output)) {
-    report.log("Already on the tailnet\n");
-    return;
+    report.log("Already on the tailnet\n")
+    return
   }
-  const keyPath = `${STDIN_DIR}/tailscale-${randomUUID()}`;
-  await vm.writeFile(keyPath, await join.authKey(), { mode: 0o600, signal });
+  const keyPath = `${STDIN_DIR}/tailscale-${randomUUID()}`
+  await vm.writeFile(keyPath, await join.authKey(), { mode: 0o600, signal })
   try {
     const result = await vm.ssh(
       `set -eu
@@ -197,21 +212,21 @@ exit 3`,
         signal,
         capture: false,
         onStdout: (chunk) => report.log(chunk),
-        onStderr: (chunk) => report.log(chunk),
-      },
-    );
+        onStderr: (chunk) => report.log(chunk)
+      }
+    )
     if (result.exitCode === 3) {
-      throw new Error("The VM joined the tailnet but cannot reach the bb server. Check the tailnet policy for the VM's tags.");
+      throw new Error("The VM joined the tailnet but cannot reach the bb server. Check the tailnet policy for the VM's tags.")
     }
     if (result.exitCode !== 0) {
-      throw new Error(`Joining the tailnet failed (exit ${result.exitCode}). Check the Tailscale settings of the plugin.`);
+      throw new Error(`Joining the tailnet failed (exit ${result.exitCode}). Check the Tailscale settings of the plugin.`)
     }
   } finally {
-    await vm.ssh(`rm -f "$HOME/${keyPath}"`, { signal: AbortSignal.timeout(15_000), capture: false }).catch(() => {});
+    await vm.ssh(`rm -f "$HOME/${keyPath}"`, { signal: AbortSignal.timeout(15_000), capture: false }).catch(() => {})
   }
 }
 
-const LEAVE_TAILNET_TIMEOUT_MS = 20_000;
+const LEAVE_TAILNET_TIMEOUT_MS = 20_000
 
 /**
  * Best effort before a VM is deleted: `tailscale logout` removes its
@@ -219,41 +234,41 @@ const LEAVE_TAILNET_TIMEOUT_MS = 20_000;
  * Skipped for paused VMs (their node is already offline and expires on its
  * own); failures never block the deletion.
  */
-export async function leaveTailnet(vm: VM, signal: AbortSignal): Promise<void> {
-  if (isPaused(vm)) return;
+export async function leaveTailnet(vm: ExeVm, signal: AbortSignal): Promise<void> {
+  if (isPaused(vm)) return
   try {
     await vm.ssh("if command -v tailscale >/dev/null 2>&1; then sudo tailscale logout >/dev/null 2>&1 || true; fi", {
       signal: AbortSignal.any([signal, AbortSignal.timeout(LEAVE_TAILNET_TIMEOUT_MS)]),
-      capture: false,
-    });
+      capture: false
+    })
   } catch {
     // The VM is about to be deleted; its node expires on its own.
   }
 }
 
-export function createExeDevExecutor(vm: VM): MachineExecutor {
+export function createExeDevExecutor(vm: ExeVm): MachineExecutor {
   return {
     async exec({ command, stdin, timeoutMs, signal, onOutput }) {
-      const stdinPath = `${STDIN_DIR}/stdin-${randomUUID()}`;
-      await vm.writeFile(stdinPath, stdin, { mode: 0o600, signal });
-      const seconds = Math.max(1, Math.ceil(timeoutMs / 1000));
+      const stdinPath = `${STDIN_DIR}/stdin-${randomUUID()}`
+      await vm.writeFile(stdinPath, stdin, { mode: 0o600, signal })
+      const seconds = Math.max(1, Math.ceil(timeoutMs / 1000))
       const script = `${SESSION_ENV}
 f="$HOME/${stdinPath}"
 trap 'rm -f "$f"' EXIT
-timeout -k ${KILL_GRACE_SECONDS} ${seconds} ${command.map(quote).join(" ")} < "$f"`;
+timeout -k ${KILL_GRACE_SECONDS} ${seconds} ${command.map(quote).join(" ")} < "$f"`
       try {
         const result = await vm.ssh(script, {
           signal: AbortSignal.any([signal, AbortSignal.timeout(timeoutMs + (KILL_GRACE_SECONDS + 30) * 1000)]),
           capture: false,
           onStdout: onOutput,
-          onStderr: onOutput,
-        });
-        return { exitCode: result.exitCode };
+          onStderr: onOutput
+        })
+        return { exitCode: result.exitCode }
       } catch (error) {
         // bb shows only a generic message for a thrown executor error.
-        onOutput(`exe.dev: ${error instanceof Error ? error.message : String(error)}\n`);
-        throw error;
+        onOutput(`exe.dev: ${error instanceof Error ? error.message : String(error)}\n`)
+        throw error
       }
-    },
-  };
+    }
+  }
 }

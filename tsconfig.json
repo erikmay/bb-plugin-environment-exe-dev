@@ -1,27 +1,20 @@
 {
   "compilerOptions": {
-    "strict": true,
-    "target": "ES2022",
-    "module": "ESNext",
+    "target": "es2024",
+    "lib": ["es2024"],
+    "module": "preserve",
     "moduleResolution": "bundler",
-    "lib": [
-      "ES2022",
-      "DOM"
-    ],
-    "types": [
-      "node"
-    ],
+    "types": ["node"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "erasableSyntaxOnly": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
     "noEmit": true,
-    "skipLibCheck": false
+    "skipLibCheck": true
   },
-  "include": [
-    "server.ts",
-    "configuration.ts",
-    "error-message.ts",
-    "idle-sweep.ts",
-    "providers",
-    "test",
-    "vitest.config.ts",
-    "vitest.live.config.ts"
-  ]
+  "include": ["**/*.ts"],
+  "exclude": ["node_modules", "dist"]
 }

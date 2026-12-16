@@ -18,7 +18,7 @@ case "${1:-reload}" in
   reload)
     ssh "$host" "mkdir -p $dir"
     rsync -a --delete --exclude=.git --exclude=node_modules --exclude=dist "$root/" "$host:$dir/"
-    remote "npm ci --ignore-scripts --no-fund --no-audit --loglevel=error >/dev/null && bb plugin build . >/dev/null && bb plugin reload $id"
+    remote "if command -v pnpm >/dev/null 2>&1; then pnpm install --frozen-lockfile --ignore-scripts >/dev/null; else npm install --omit=dev --omit=optional --ignore-scripts --no-fund --no-audit --loglevel=error >/dev/null; fi && bb plugin build . >/dev/null && bb plugin reload $id"
     ;;
   logs)
     remote "bb plugin logs $id --follow"

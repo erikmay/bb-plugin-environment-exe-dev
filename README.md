@@ -62,17 +62,17 @@ From the CLI, `bb thread spawn --environment-provider exe-dev` (or
 
 ## Settings
 
-| Setting | Default | Meaning |
-| --- | --- | --- |
-| `apiToken` | – | exe.dev API token (secret) |
-| `tailscaleOAuthClientId` | empty | Tailscale OAuth client ID; with the secret, every VM joins your tailnet |
-| `tailscaleOAuthClientSecret` | empty | That client's secret, `tskey-client-…` (secret) |
-| `tailscaleTags` | `tag:bb-sandbox` | Tags every VM joins with (at least one) |
-| `idleMinutes` | `15` | Pause a VM after this many idle minutes; `0` never pauses |
-| `cpu` | `0` | CPUs for new VMs; `0` uses exe.dev's default |
-| `memory` | empty | Memory for new VMs, e.g. `8GB`; empty uses exe.dev's default |
-| `disk` | empty | Disk for new VMs, e.g. `50GB`; empty uses exe.dev's default |
-| `image` | empty | Image for new VMs; empty uses exeuntu, which ships Claude Code, Codex, git and build tools |
+| Setting                      | Default          | Meaning                                                                                    |
+| ---------------------------- | ---------------- | ------------------------------------------------------------------------------------------ |
+| `apiToken`                   | –                | exe.dev API token (secret)                                                                 |
+| `tailscaleOAuthClientId`     | empty            | Tailscale OAuth client ID; with the secret, every VM joins your tailnet                    |
+| `tailscaleOAuthClientSecret` | empty            | That client's secret, `tskey-client-…` (secret)                                            |
+| `tailscaleTags`              | `tag:bb-sandbox` | Tags every VM joins with (at least one)                                                    |
+| `idleMinutes`                | `15`             | Pause a VM after this many idle minutes; `0` never pauses                                  |
+| `cpu`                        | `0`              | CPUs for new VMs; `0` uses exe.dev's default                                               |
+| `memory`                     | empty            | Memory for new VMs, e.g. `8GB`; empty uses exe.dev's default                               |
+| `disk`                       | empty            | Disk for new VMs, e.g. `50GB`; empty uses exe.dev's default                                |
+| `image`                      | empty            | Image for new VMs; empty uses exeuntu, which ships Claude Code, Codex, git and build tools |
 
 ## How it works
 
@@ -116,13 +116,12 @@ before it is deleted. Setup, the join steps and a tailnet policy are in
 
 ## Development
 
-    npm install
-    npm run typecheck
-    npm test
-    bb plugin build
+    pnpm install
+    pnpm check
+    pnpm build
     bb plugin install . --yes
 
-`npm run test:live` runs against real exe.dev (needs `EXE_TOKEN`; creates and
+`pnpm run test:live` runs against real exe.dev (needs `EXE_TOKEN`; creates and
 deletes one VM). `AGENTS.md` describes the architecture, invariants,
 releasing, and how to follow bb upstream.
 

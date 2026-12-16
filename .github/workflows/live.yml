@@ -9,7 +9,7 @@ on:
     paths:
       - "providers/**"
       - "configuration.ts"
-      - "package-lock.json"
+      - "pnpm-lock.yaml"
 
 permissions:
   contents: read
@@ -28,14 +28,12 @@ jobs:
       - name: Skip without EXE_TOKEN
         if: env.EXE_TOKEN == ''
         run: echo "::notice::EXE_TOKEN secret not set; live test skipped."
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: env.EXE_TOKEN != ''
-      - uses: actions/setup-node@v5
+      - uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
         if: env.EXE_TOKEN != ''
         with:
-          node-version: 22
-          cache: npm
+          node-version-file: .node-version
+          cache: true
       - if: env.EXE_TOKEN != ''
-        run: npm ci --ignore-scripts
-      - if: env.EXE_TOKEN != ''
-        run: npm run test:live
+        run: pnpm run test:live

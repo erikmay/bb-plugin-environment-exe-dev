@@ -2,30 +2,60 @@
   "name": "bb-plugin-environment-exe-dev",
   "version": "0.6.3",
   "description": "Run each bb thread in its own exe.dev VM.",
+  "keywords": [
+    "bb-plugin",
+    "exe-dev",
+    "machine-provider",
+    "remote-machine",
+    "sandbox",
+    "tailscale",
+    "vm"
+  ],
+  "homepage": "https://github.com/erikmay/bb-plugin-environment-exe-dev",
+  "bugs": {
+    "url": "https://github.com/erikmay/bb-plugin-environment-exe-dev/issues"
+  },
   "license": "MIT",
   "author": "Erik May (https://github.com/erikmay)",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/erikmay/bb-plugin-environment-exe-dev.git"
   },
-  "homepage": "https://github.com/erikmay/bb-plugin-environment-exe-dev",
-  "bugs": {
-    "url": "https://github.com/erikmay/bb-plugin-environment-exe-dev/issues"
-  },
-  "keywords": [
-    "bb-plugin",
-    "exe-dev",
-    "vm",
-    "remote-machine",
-    "machine-provider",
-    "sandbox",
-    "tailscale"
-  ],
   "type": "module",
+  "scripts": {
+    "check": "vp check --deny-warnings && vp test && node scripts/release-version.ts --check",
+    "format": "vp fmt",
+    "test": "vp test",
+    "typecheck": "tsc --noEmit",
+    "build": "bb plugin build",
+    "types": "bb plugin types",
+    "test:live": "vp test --config vitest.live.config.ts",
+    "remote:reload": "sh scripts/remote-dev.sh reload",
+    "remote:logs": "sh scripts/remote-dev.sh logs"
+  },
+  "dependencies": {
+    "@exedev/sdk": "^0.7.0",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@get-bb/plugin-sdk": "0.6.321",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "better-sqlite3": "^12.11.1",
+    "cron-parser": "^5.10.7",
+    "hono": "^4.13.22",
+    "typescript": "^7.0.2",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000",
+    "vite-plus": "1.10.0",
+    "vitest": "5.1.2"
+  },
   "engines": {
     "bb": ">=0.52",
     "bbPluginSdk": ">=0.6.255"
   },
+  "packageManager": "pnpm@12.29.0",
   "bb": {
     "name": "exe.dev VMs",
     "description": "Run each bb thread in its own exe.dev VM that pauses after 15 idle minutes and resumes on your next message.",
@@ -43,29 +73,5 @@
       "./screenshots/environment-picker.png",
       "./screenshots/settings.png"
     ]
-  },
-  "scripts": {
-    "typecheck": "tsc --noEmit -p .",
-    "test": "vitest run",
-    "build": "bb plugin build",
-    "test:live": "vitest run --config vitest.live.config.ts",
-    "remote:reload": "sh scripts/remote-dev.sh reload",
-    "remote:logs": "sh scripts/remote-dev.sh logs"
-  },
-  "dependencies": {
-    "@exedev/sdk": "^0.7.0",
-    "zod": "^4.6.5"
-  },
-  "devDependencies": {
-    "@get-bb/plugin-sdk": "0.6.321",
-    "@types/better-sqlite3": "^7.6.13",
-    "@types/node": "^22.0.0",
-    "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.3.0",
-    "better-sqlite3": "^12.11.1",
-    "cron-parser": "^5.10.7",
-    "hono": "^4.13.22",
-    "typescript": "^5.7.0",
-    "vitest": "^4.1.12"
   }
 }
