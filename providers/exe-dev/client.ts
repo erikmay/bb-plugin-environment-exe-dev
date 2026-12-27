@@ -25,10 +25,10 @@ export interface ExeVm {
 const STDIN_DIR = ".bb-exe-dev"
 const KILL_GRACE_SECONDS = 10
 
-export const NODE_VERSION = "24.22.3"
+export const NODE_VERSION = "26.15.1"
 export const NODE_SHA256: Readonly<Record<"x64" | "arm64", string>> = {
-  x64: "4f2b175a6d53a5c617a80dba2676238a0688cef28c6da4eba35c7d844e66fcfb",
-  arm64: "6e51a2ada00f0011cc266f65d98922b403d7ad88f809ca2aa615a5fe1ce6e86c"
+  x64: "382e7f8a496c242fcfa2063d23d7904cb5b0629a6cb059e26548f047511e41ae",
+  arm64: "47740c479c839dec174bfffccda8207540211c4d33031759fa168472f2fa6420"
 }
 
 const SESSION_ENV = `uid=$(id -u)
@@ -52,7 +52,9 @@ if command -v node >/dev/null 2>&1; then
   major=\${version%%.*}
   rest=\${version#*.}
   minor=\${rest%%.*}
-  if [ "$major" -gt 22 ] || { [ "$major" -eq 22 ] && [ "$minor" -ge 19 ]; }; then
+  patch=\${rest#*.}
+  patch=\${patch%%-*}
+  if [ "$major" -gt 26 ] || { [ "$major" -eq 26 ] && [ "$minor" -gt 15 ]; } || { [ "$major" -eq 26 ] && [ "$minor" -eq 15 ] && [ "$patch" -ge 1 ]; }; then
     need_node=0
   fi
 fi

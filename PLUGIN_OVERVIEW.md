@@ -8,7 +8,7 @@ Keep agents off your own computer: every thread gets a full Linux VM on exe.dev,
 
 ## How it works
 
-The plugin creates the VM through the exe.dev API, installs Node.js 24 when the image lacks it, and lets bb install and enroll its daemon. Pause and resume use exe.dev's own pause and resume. The idle check runs on your bb server, so nothing pauses VMs while that server is asleep or stopped.
+The plugin creates the VM through the exe.dev API, installs Node.js 26.15.1 when the image lacks Node.js 26.15.1+, and lets bb install and enroll its daemon. Pause and resume use exe.dev's own pause and resume. The idle check runs on your bb server, so nothing pauses VMs while that server is asleep or stopped.
 
 If your bb server is reachable only on your tailnet, add a Tailscale OAuth client in the settings. Each VM then joins as an ephemeral, tagged node with its own single-use, five-minute key, and leaves the tailnet before it is deleted.
 

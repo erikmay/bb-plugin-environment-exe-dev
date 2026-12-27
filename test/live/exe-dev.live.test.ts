@@ -51,7 +51,7 @@ describe.skipIf(token === null)("exe.dev backend against the real API", () => {
     expect(resource.vmName).toBe(vmNameForKey(key))
   })
 
-  it("runs commands with stdin, exit codes and Node.js >= 22.19", async () => {
+  it("runs commands with stdin, exit codes and Node.js >= 26.15.1", async () => {
     const output: string[] = []
     const result = await executor!.exec({
       command: ["sh", "-c", 'cat; echo; node -p "process.versions.node"; ls ~/.bb-exe-dev | wc -l; exit 3'],
@@ -67,8 +67,8 @@ describe.skipIf(token === null)("exe.dev backend against the real API", () => {
       .map((line) => line.trim())
     expect(result.exitCode).toBe(3)
     expect(lines[0]).toBe("stdin-roundtrip")
-    const [major, minor] = (lines[1] ?? "0.0").split(".").map(Number)
-    expect(major! > 22 || (major === 22 && minor! >= 19)).toBe(true)
+    const [major = 0, minor = 0, patch = 0] = (lines[1] ?? "0.0.0").split(".").map((part) => Number.parseInt(part, 10))
+    expect(major > 26 || (major === 26 && (minor > 15 || (minor === 15 && patch >= 1)))).toBe(true)
     expect(lines[2]).toBe("1")
   })
 

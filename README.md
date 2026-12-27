@@ -77,7 +77,7 @@ From the CLI, `bb thread spawn --environment-provider exe-dev` (or
 ## How it works
 
 1. `create` makes a VM named `bb-<hash of bb's launch key>` (retries reuse it),
-   then installs Node.js 24 when missing and enables a persistent systemd user
+   then installs Node.js 26.15.1 when missing or older and enables a persistent systemd user
    session so bb's daemon runs as a service.
 2. bb's own bootstrap installs and enrolls its daemon through the plugin's
    command runner (`vm.ssh`; stdin goes through a temporary 0600 file).
